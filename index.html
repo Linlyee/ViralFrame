@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViralFrame · 爆款拍摄手法拆解与双路线复刻工作台</title>
+  <meta name="description" content="面向短视频与自媒体创作者的爆款拍摄手法拆解、信息缺口标注与实拍/AI双路线复刻执行工作台。" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 底层互动导演取景画布（磁性点阵 + 漂浮取景框 + 点击快门对焦涟漪） -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- 顶部毛玻璃导航栏 -->
+  <header class="vf-navbar">
+    <div class="brand-group">
+      <div class="brand-logo" title="ViralFrame Director Studio">VF</div>
+      <div class="brand-title-wrap">
+        <h1>
+          ViralFrame · 爆款帧拆解工作台
+          <span class="version-pill">v1.0.0 Live</span>
+        </h1>
+        <p class="brand-subtitle">手法拆解 · 信息边界与缺口标注 · 实拍 / AI 双路线复刻执行方案</p>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" id="open-guide-btn" class="nav-btn highlight-guide">
+        💡 小白提需求万能公式
+      </button>
+      <button type="button" id="open-prompts-btn" class="nav-btn">
+        📜 查看 3 大核心 Prompt
+      </button>
+      <button type="button" id="open-history-btn" class="nav-btn">
+        🗂️ 拆解存档 <span id="history-count-badge" class="badge-num">0</span>
+      </button>
+      <button type="button" id="open-api-btn" class="nav-btn">
+        ⚙️ AI 接口设置
+      </button>
+      <button type="button" id="bg-toggle-btn" class="nav-btn active">
+        ✨ 互动背景：开
+      </button>
+      <button type="button" id="theme-toggle-btn" class="nav-btn">
+        ☀ 亮色工作台
+      </button>
+      <a href="https://github.com/Linlyee/ViralFrame" target="_blank" rel="noopener" class="nav-btn">
+        ⭐ GitHub 仓库
+      </a>
+    </div>
+  </header>
+
+  <!-- 主工作台双栏布局 -->
+  <main class="vf-workspace">
+    <!-- 左栏：创作者输入与导演参数控制台 -->
+    <aside class="vf-panel input-console">
+      <!-- 1. 一键预设样例舱（对齐 fallback-guard.md 的 3 个官方样例 + 1 个兜底测试） -->
+      <div>
+        <div class="panel-section-title">
+          <span>🚀 一键装填预设爆款样例</span>
+          <span class="section-hint">零门槛秒体验</span>
+        </div>
+        <div class="preset-capsules">
+          <button type="button" class="preset-btn" data-preset="koubo">
+            <span>🎤</span>
+            <div>
+              <div>口播干货</div>
+              <div class="section-hint">撕纸动作钩子+3步跳切</div>
+            </div>
+          </button>
+          <button type="button" class="preset-btn" data-preset="demo">
+            <span>🛠️</span>
+            <div>
+              <div>无出镜操作/演示</div>
+              <div class="section-hint">桌面POV手部+录屏分屏</div>
+            </div>
+          </button>
+          <button type="button" class="preset-btn" data-preset="tuwen">
+            <span>🖼️</span>
+            <div>
+              <div>图文/混剪</div>
+              <div class="section-hint">蓝调光影反差+2.5s卡点</div>
+            </div>
+          </button>
+          <button type="button" class="preset-btn guard-test-btn" data-preset="fallback_demo">
+            <span>🛡️</span>
+            <div>
+              <div>测试异常兜底拦截</div>
+              <div class="section-hint">输入"111"触发守卫规则</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 爆款素材输入区（{{source_material}}） -->
+      <div class="textarea-wrapper">
+        <div class="panel-section-title">
+          <span>📝 爆款素材输入（{{source_material}}）</span>
+          <button type="button" id="clear-material-btn" class="text-link-btn">清空内容</button>
+        </div>
+        <textarea
+          id="source-material"
+          class="vf-textarea"
+          placeholder="请粘贴你想拆解的爆款文案、口播台词，或简单描述前3秒画面与中间切换节奏（例如：开头特写展示成品，随后切桌面操作步骤...）"
+        ></textarea>
+        <div class="textarea-footer">
+          <span id="guard-live-badge" class="guard-badge neutral">等待输入爆款素材...</span>
+          <span id="char-count" class="section-hint">0 字</span>
+        </div>
+      </div>
+
+      <!-- 3. 制作路线选择（{{production_mode}}：实拍路线 / AI 生成路线） -->
+      <div>
+        <div class="panel-section-title">
+          <span>🎯 选择复刻制作路线（{{production_mode}}）</span>
+          <span class="section-hint">结果可随时热切换</span>
+        </div>
+        <div class="route-cards-grid">
+          <div class="route-select-card active" data-mode="实拍路线">
+            <div class="route-card-title">🎬 实拍路线</div>
+            <div class="route-card-desc">输出分镜拍摄表、景别/角度/运镜动作、口播提纲与现场实拍避坑提示</div>
+          </div>
+          <div class="route-select-card" data-mode="AI 生成路线">
+            <div class="route-card-title">🤖 AI 生成路线</div>
+            <div class="route-card-desc">输出逐镜头画面提示词思路、光线基调、配音节奏与 AI 穿帮补救方案</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 创作者补充条件（{{user_constraints}}） -->
+      <div>
+        <div class="panel-section-title">
+          <span>🧩 补充限制条件（{{user_constraints}}）</span>
+          <span class="section-hint">点选组合或自由填写</span>
+        </div>
+        <div class="constraints-chips-wrap">
+          <button type="button" class="constraint-chip active" data-constraint="手机拍">📱 手机拍</button>
+          <button type="button" class="constraint-chip" data-constraint="不露脸">🙈 不露脸</button>
+          <button type="button" class="constraint-chip active" data-constraint="单人独立完成">👤 单人独立完成</button>
+          <button type="button" class="constraint-chip" data-constraint="偏口语化">💬 偏口语化</button>
+          <button type="button" class="constraint-chip" data-constraint="桌面小空间">🏠 桌面小空间</button>
+          <button type="button" class="constraint-chip" data-constraint="零道具低成本">⚡ 零道具低成本</button>
+        </div>
+        <input
+          type="text"
+          id="custom-constraint-input"
+          class="vf-input"
+          placeholder="其它自定义条件（如：美妆赛道、晚上室内拍、语速偏慢...）"
+        />
+      </div>
+
+      <!-- 5. 导演场记板打板主按钮 -->
+      <button type="button" id="run-analyze-btn" class="clapper-action-btn">
+        <span class="btn-main-text">🎬 ACTION · 拆解手法并生成复刻方案</span>
+        <span class="btn-sub-hint">自动执行：兜底质检 → 拍摄手法与缺口拆解 → 双路线复刻脚本</span>
+      </button>
+    </aside>
+
+    <!-- 右栏：输出画布（兜底守卫拦截态 / 常规 4 大核心模块态） -->
+    <section class="output-stage">
+      <!-- 状态 A：异常与低信息输入兜底视图（严格对应 prompt/fallback-guard.md 的 3 点输出结构） -->
+      <div id="fallback-guard-view" class="vf-panel fallback-card hidden">
+        <div class="fallback-header">
+          <div class="fallback-icon">🛡️</div>
+          <div>
+            <span id="fallback-reason-tag" class="fallback-tag">触发兜底规则</span>
+            <h2 class="fallback-status-msg">
+              1. 当前状态提示：当前提供的素材信息过少，暂时无法可靠拆解拍摄手法或生成复刻方案
+            </h2>
+            <p id="fallback-reason-detail" class="brand-subtitle"></p>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 10px;">
+            2. 建议补充的信息（请任选以下 1～3 个具体方向补充，绝不硬编虚假原片细节）：
+          </h3>
+          <div class="fallback-directions-grid">
+            <div class="direction-box">
+              <h4>🎙️ ① 完整或核心口播/文案</h4>
+              <p>粘贴视频里具体说了什么台词、痛点开场白、标题与正文核心内容。</p>
+            </div>
+            <div class="direction-box">
+              <h4>🎥 ② 关键画面与节奏描述</h4>
+              <p>简单描述前几秒出现了什么画面、中间怎么切换的（例如“开头特写展示成品，随后切桌面操作步骤”）。</p>
+            </div>
+            <div class="direction-box">
+              <h4>🎯 ③ 你的目标复刻形式</h4>
+              <p>补充你想用“真人出镜、不露脸录屏/实拍，还是 AI 生成画面”来复刻。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="fallback-quick-try">
+          <div>
+            <strong style="font-size: 14px;">3. 快速体验提示：</strong>
+            <span style="font-size: 13px; color: var(--text-secondary);">
+              您也可以直接点击右侧预设样例一键体验完整 4 模块拆解与复刻效果 👉
+            </span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="nav-btn" data-preset="koubo">🎤 口播干货</button>
+            <button type="button" class="nav-btn" data-preset="demo">🛠️ 无出镜操作/演示</button>
+            <button type="button" class="nav-btn" data-preset="tuwen">🖼️ 图文/混剪</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 状态 B：常规 4 大核心模块（严格对齐 analyze-technique.md + reproduce-plan.md） -->
+      <div id="normal-modules-view" class="output-stage">
+        <!-- 结果顶部快捷操作栏 -->
+        <div class="vf-panel result-toolbar">
+          <div class="toolbar-left">
+            <span style="font-size: 13px; font-weight: 800;">⚡ 实时路线热切换：</span>
+            <div class="route-switch-group">
+              <button type="button" class="result-route-switch active" data-route="实拍路线">
+                🎬 实拍路线方案
+              </button>
+              <button type="button" class="result-route-switch" data-route="AI 生成路线">
+                🤖 AI 生成路线方案
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="copy-markdown-btn" class="nav-btn">
+              📋 一键复制完整 Markdown 报告
+            </button>
+          </div>
+        </div>
+
+        <!-- ==================== 模块一：爆款拍摄手法拆解 ==================== -->
+        <article class="vf-panel module-card">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-index-badge">模块 01</span>
+              <h2>爆款拍摄手法拆解（形态 · 钩子节奏 · 镜头视听）</h2>
+            </div>
+            <span class="prompt-source-tag">prompt/analyze-technique.md · 第 1~3 点</span>
+          </div>
+
+          <!-- 1. 内容形态判断 -->
+          <div class="form-judgment-banner">
+            <div class="form-banner-top">
+              <div>
+                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">1. 内容形态判断：</span>
+                <span id="res-form-type" class="form-type-title"></span>
+              </div>
+              <span id="res-form-status" class="fact-badge known"></span>
+            </div>
+            <p id="res-form-detail" style="font-size: 13px; color: var(--text-secondary);"></p>
+          </div>
+
+          <!-- 2. 开篇钩子与留存节奏（含可视化互动时间轴） -->
+          <div>
+            <div class="panel-section-title">
+              <span>2. 开篇钩子与留存节奏（悬停时间轴可高亮对应拆解块）</span>
+              <span class="section-hint">黄金前 3 秒 → 中段递进 → 结尾收束</span>
+            </div>
+            <div id="res-pacing-timeline" class="pacing-timeline-bar" style="margin-bottom: 12px;"></div>
+            <div class="three-col-grid">
+              <div id="pacing-item-1" class="info-subcard">
+                <div class="subcard-label">🔥 前 3 秒留人钩子</div>
+                <p id="res-hook-3s"></p>
+              </div>
+              <div id="pacing-item-2" class="info-subcard">
+                <div class="subcard-label">📈 中段推进与完播维持</div>
+                <p id="res-hook-mid"></p>
+              </div>
+              <div id="pacing-item-3" class="info-subcard">
+                <div class="subcard-label">🎯 结尾收束与互动引导</div>
+                <p id="res-hook-end"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 镜头与视听手法 -->
+          <div>
+            <div class="panel-section-title">
+              <span>3. 镜头与视听手法（景别视角 · 切点频率 · 字幕音效配合）</span>
+              <span class="section-hint">未提及细节严格标注“推测”</span>
+            </div>
+            <div class="three-col-grid">
+              <div class="info-subcard">
+                <div class="subcard-label">🎥 景别与视角变化</div>
+                <p id="res-cam-angle"></p>
+              </div>
+              <div class="info-subcard">
+                <div class="subcard-label">✂️ 画面切点与节奏</div>
+                <p id="res-cam-rhythm"></p>
+              </div>
+              <div class="info-subcard">
+                <div class="subcard-label">🔊 字幕标注与音效/BGM</div>
+                <p id="res-cam-av"></p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ==================== 模块二：核心看点与信息缺口标注 ==================== -->
+        <article class="vf-panel module-card">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-index-badge">模块 02</span>
+              <h2>核心看点与信息边界缺口标注</h2>
+            </div>
+            <span class="prompt-source-tag">prompt/analyze-technique.md · 第 4 点</span>
+          </div>
+
+          <div class="core-highlight-box">
+            <h4>💎 核心打动人/引发互动看点</h4>
+            <p id="res-core-highlight" style="font-size: 13.5px;"></p>
+          </div>
+
+          <div>
+            <div class="panel-section-title">
+              <span>🔍 信息缺口清单（严禁把推测当原片事实，以下缺失项需在复刻时自主确认）</span>
+            </div>
+            <div id="res-gaps-list" class="gaps-grid"></div>
+          </div>
+        </article>
+
+        <!-- ==================== 模块三：双路线复刻执行方案 ==================== -->
+        <article class="vf-panel module-card">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-index-badge">模块 03</span>
+              <h2>一、双路线复刻执行方案（分镜清单 & 避坑/穿帮补救）</h2>
+            </div>
+            <span class="prompt-source-tag">prompt/reproduce-plan.md · 第一部分</span>
+          </div>
+
+          <div class="route-meta-bar">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span id="res-active-route-badge" class="route-pill live-pill">🎬 实拍路线 · 分镜拍摄清单</span>
+              <span id="res-active-constraints-badge" class="fact-badge known"></span>
+            </div>
+            <div class="view-toggle-group">
+              <button type="button" class="view-mode-btn active" data-view="card">🃏 导演分镜卡片视图</button>
+              <button type="button" class="view-mode-btn" data-view="table">📊 紧凑分镜表格视图</button>
+            </div>
+          </div>
+
+          <!-- 分镜卡片或表格容器 -->
+          <div id="res-shots-container"></div>
+
+          <!-- 实拍避坑提示 / AI 穿帮与补救提示 -->
+          <h3 id="res-pitfalls-title" class="pitfalls-section-title"></h3>
+          <div id="res-pitfalls-container" class="pitfalls-list"></div>
+        </article>
+
+        <!-- ==================== 模块四：差异化改写切入点 & 实操微调提醒 ==================== -->
+        <article class="vf-panel module-card">
+          <div class="module-header">
+            <div class="module-title-group">
+              <span class="module-index-badge">模块 04</span>
+              <h2>二、差异化改写切入点 & 三、实操微调提醒</h2>
+            </div>
+            <span class="prompt-source-tag">prompt/reproduce-plan.md · 第二、三部分</span>
+          </div>
+
+          <div>
+            <div class="panel-section-title">
+              <span>💡 二、差异化改写切入点（保留爆款骨架，避免生硬照搬）</span>
+            </div>
+            <div class="diff-comparison-box">
+              <div class="diff-orig-card">
+                <div class="subcard-label">📌 原片切入方式</div>
+                <p id="res-diff-orig" style="font-size: 13px; color: var(--text-secondary);"></p>
+              </div>
+              <div class="diff-new-card">
+                <h4 id="res-diff-title"></h4>
+                <p id="res-diff-detail" style="font-size: 13px;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-section-title">
+              <span>✅ 三、正式开拍 / AI生成前实操微调提醒（可点击打钩自查）</span>
+            </div>
+            <div id="res-finetune-list" class="checklist-group"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗 1：小白向 AI 提需求万能话术宝典 ==================== -->
+  <div id="beginner-guide-modal" class="vf-modal-backdrop hidden">
+    <div class="vf-modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 800;">💡 小白如何向 AI 描述需求？（直接抄这 4 个万能句式）</h3>
+          <p class="brand-subtitle">不用懂任何编程术语，以后想改界面、改功能或发版，复制下面的话改几个字发给我即可！</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="beginner-guide-modal">✕ 关闭</button>
+      </div>
+
+      <div class="guide-cards-grid">
+        <div class="guide-item-card">
+          <h4>🎨 公式 1：想改网页外观 / 互动效果</h4>
+          <p class="section-hint">只需要说：「哪里」+「想变成什么感觉」+「讨厌什么」</p>
+          <div class="guide-example-quote">
+            “把左边的按钮改大一点，颜色更活泼；背景的动态光斑再明显一点，鼠标点下去的时候加个更好玩的特效。”
+          </div>
+          <button type="button" class="nav-btn copy-template-btn" data-template="帮我调一下前端界面：【写你想改的位置】，我希望看起来更【清爽/炫酷/大字一点】，鼠标移上去的时候【加点互动动效】。">
+            📋 复制外观修改话术
+          </button>
+        </div>
+
+        <div class="guide-item-card">
+          <h4>🧠 公式 2：想微调拆解或复刻的内容</h4>
+          <p class="section-hint">只需要说：「哪个模块」+「多写什么 / 少写什么」</p>
+          <div class="guide-example-quote">
+            “模块三的分镜写得再口语化一点，多给一点手机怎么摆机位的提示，并且同步更新到 prompt 文件夹里。”
+          </div>
+          <button type="button" class="nav-btn copy-template-btn" data-template="帮我优化一下【模块X】的输出效果：希望多增加【具体细节，比如机位距离/剪辑卡点】，同时同步更新对应的 prompt 文件。">
+            📋 复制 Prompt 优化话术
+          </button>
+        </div>
+
+        <div class="guide-item-card">
+          <h4>➕ 公式 3：想加一个顺手的小功能</h4>
+          <p class="section-hint">只需要说：「我点哪里的时候」→「希望发生什么」</p>
+          <div class="guide-example-quote">
+            “在预设样例旁边再加一个『美食探店』的例子，点一下就能直接出美食类的拆解和分镜。”
+          </div>
+          <button type="button" class="nav-btn copy-template-btn" data-template="帮我加一个新功能：在【某个位置】加一个【按钮/选项】，我点击它的时候，可以自动【完成什么事】。">
+            📋 复制加新功能话术
+          </button>
+        </div>
+
+        <div class="guide-item-card">
+          <h4>🚀 公式 4：确认满意，存档并同步到 GitHub 网站</h4>
+          <p class="section-hint">每次觉得当前版本好用了，发这一句话就能自动存档并更新线上网站</p>
+          <div class="guide-example-quote">
+            “这个版本我确认满意了！帮我存档，并更新上传到 GitHub 和在线网站。”
+          </div>
+          <button type="button" class="nav-btn copy-template-btn" data-template="这个版本我确认满意了！请按项目规则帮我存档新版本号，并同步上传到 GitHub 和 GitHub Pages 在线网站。">
+            📋 复制确认存档发版话术
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：查看 3 大核心 Prompt 原文 ==================== -->
+  <div id="prompt-modal" class="vf-modal-backdrop hidden">
+    <div class="vf-modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 800;">📜 ViralFrame 三大核心 Prompt 规范原文</h3>
+          <p class="brand-subtitle">与仓库 `prompt/` 目录下的 Markdown 文件 100% 实时同步</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="prompt-modal">✕ 关闭</button>
+      </div>
+
+      <div>
+        <h4 style="margin-bottom: 6px;">1. `prompt/fallback-guard.md`（异常与低信息输入兜底规则）</h4>
+        <pre id="prompt-code-fallback" class="dark-code-pre"></pre>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 6px;">2. `prompt/analyze-technique.md`（爆款拍摄手法拆解与缺口标注）</h4>
+        <pre id="prompt-code-analyze" class="dark-code-pre"></pre>
+      </div>
+      <div>
+        <h4 style="margin-bottom: 6px;">3. `prompt/reproduce-plan.md`（双路线复刻执行方案）</h4>
+        <pre id="prompt-code-reproduce" class="dark-code-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：本地历史拆解存档 ==================== -->
+  <div id="history-modal" class="vf-modal-backdrop hidden">
+    <div class="vf-modal" style="max-width: 560px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 800;">🗂️ 本地拆解历史记录</h3>
+          <p class="brand-subtitle">点击任意一条记录即可一键回填并恢复拆解方案</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="history-modal">✕ 关闭</button>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：可选自定义 AI 大模型接口配置 ==================== -->
+  <div id="api-modal" class="vf-modal-backdrop hidden">
+    <div class="vf-modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size: 18px; font-weight: 800;">⚙️ AI 引擎设置（零配置可用 / 可选接入大模型）</h3>
+          <p class="brand-subtitle">不填 Key 时默认使用内置智能拆解引擎（所有人打开即用）；填入 Key 后可调用大模型深度生成。</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-modal="api-modal">✕ 关闭</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label class="field-label">API Base URL（OpenAI 兼容接口地址）</label>
+          <input type="text" id="api-baseurl-input" class="vf-input" placeholder="例如 https://api.deepseek.com/v1" />
+        </div>
+        <div>
+          <label class="field-label">API Key（仅保存在您当前浏览器本地，绝不上传服务器）</label>
+          <input type="password" id="api-key-input" class="vf-input" placeholder="sk-...（留空则使用内置零门槛智能拆解引擎）" />
+        </div>
+        <div>
+          <label class="field-label">模型名称（Model ID）</label>
+          <input type="text" id="api-model-input" class="vf-input" placeholder="例如 deepseek-chat / gpt-4o-mini" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+          <button type="button" class="nav-btn" data-close-modal="api-modal">取消</button>
+          <button type="button" id="save-api-btn" class="nav-btn" style="background: var(--accent-blue); color: #fff;">
+            💾 保存配置
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局 Toast 悬浮容器 -->
+  <div id="toast-container"></div>
+
+  <script src="js/prompts.js"></script>
+  <script src="js/bg-canvas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
