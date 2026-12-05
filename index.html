@@ -1,306 +1,338 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-mode="ai">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ViralFrame · 爆款拍摄手法拆解与复刻助手</title>
-  <meta name="description" content="面向短视频与自媒体创作者的爆款拍摄手法拆解、信息缺口标注与实拍/AI双路线复刻工具。" />
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ViralFrame Studio 5.1 · 音画双觉爆款深度诊断与复刻工作台</title>
+  <meta name="description" content="丢进视频秒出二分真切镜、1×3 动势拼条、真实音频波形与逐字稿、6 模块反套话爆款诊断书，以及 AI 双轨词与真人手机实拍全套交付件。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236D28D9'/%3E%3Ctext x='32' y='41' fill='%23ffffff' font-family='system-ui,sans-serif' font-size='26' font-weight='900' text-anchor='middle'%3EVF%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/tokens.css?v=5.1.7" />
+  <link rel="stylesheet" href="css/layout.css?v=5.1.7" />
+  <link rel="stylesheet" href="css/components.css?v=5.1.7" />
+  <link rel="stylesheet" href="css/studio.css?v=5.1.7" />
 </head>
-<body>
-  <!-- 底层轻柔互动背景画布（磁性点阵 + 点击快门涟漪） -->
-  <canvas id="bg-canvas"></canvas>
-
-  <!-- 极简顶部导航栏 -->
-  <header class="vf-navbar">
-    <div class="brand-group">
-      <div class="brand-logo">VF</div>
-      <div class="brand-title-wrap">
-        <h1>ViralFrame <span class="brand-sub">爆款拍摄拆解与复刻工作台</span></h1>
-      </div>
-    </div>
-
-    <div class="nav-actions">
-      <button type="button" id="open-history-btn" class="nav-btn">
-        🗂️ 存档库 <span id="history-count-badge" class="count-pill">0</span>
+<body data-phase="IDLE">
+  <!-- ViralFrame 5.1 · 白日星河互动背景画布 -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!-- 极简单行顶栏（52px） -->
+  <header class="vf-topbar">
+    <div class="vf-topbar-inner">
+      <button type="button" id="brand-home-btn" class="vf-brand" title="返回首屏投喂">
+        <span class="vf-logo-mark">VF</span>
+        <span class="vf-brand-name">ViralFrame</span>
+        <span class="vf-brand-tag">Studio 5.1</span>
       </button>
-      <button type="button" id="open-api-btn" class="nav-btn">⚙️ AI 接口</button>
-      <button type="button" id="theme-toggle-btn" class="nav-btn">☀ 亮色</button>
+
+      <div class="vf-topbar-mid" id="topbar-studio-slot"></div>
+
+      <div class="vf-topbar-actions">
+        <button type="button" id="btn-open-cmd" class="vf-cmd-trigger" title="全局搜索存档、功能与案例 (Ctrl+K / ⌘K)" aria-label="全局搜索">
+          <span class="vf-cmd-trigger-left">
+            <span id="ico-cmd" class="vf-cmd-trigger-ico"></span>
+            <span class="vf-cmd-trigger-lbl">搜索存档、功能或案例...</span>
+          </span>
+          <kbd class="vf-kbd">⌘K</kbd>
+        </button>
+        <button type="button" id="btn-open-archive" class="vf-btn ghost sm" title="拆解存档与个人弹药夹">
+          <span id="ico-archive"></span>
+          <span class="vf-topbar-txt">存档</span>
+          <span id="archive-count-badge" class="vf-chip" style="padding:1px 6px;font-size:11px">0</span>
+        </button>
+        <button type="button" id="btn-open-settings" class="vf-btn ghost sm" title="AI 接口与本地助手设置">
+          <span id="ico-settings"></span>
+          <span class="vf-topbar-txt">设置</span>
+        </button>
+        <button type="button" id="btn-toggle-bg" class="vf-btn ghost vf-icon-btn" title="开关白日星河互动背景（点击可关/开）" aria-pressed="true" style="font-size:14px">✦</button>
+        <button type="button" id="btn-toggle-theme" class="vf-btn ghost vf-icon-btn" title="切换亮暗主题">
+          <span id="ico-theme"></span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- 主工作台 -->
-  <main class="vf-workspace">
-    <!-- 左栏：极简 3 步输入控制台 -->
-    <aside class="vf-card input-console">
-      <!-- 第一步：素材与样例 -->
-      <div class="control-block">
-        <div class="block-header">
-          <span class="step-label">1. 爆款素材</span>
-          <div class="preset-pills">
-            <button type="button" class="pill-btn active" data-preset="koubo">🎤 口播干货</button>
-            <button type="button" class="pill-btn" data-preset="demo">🛠️ 无出镜演示</button>
-            <button type="button" class="pill-btn" data-preset="tuwen">🖼️ 图文混剪</button>
+  <!-- 主布局引擎 -->
+  <main class="vf-layout">
+    <!-- 顶部无侵入协同回归浮条 & 错误恢复条 -->
+    <div id="global-banner-slot" style="margin-bottom:12px"></div>
+
+    <!-- 状态 A：极简 760px 单焦点首屏投喂舱（直显操作项 <= 7） -->
+    <section id="entry-stage" class="vf-entry-stage">
+      <div class="vf-entry-hero">
+        <h1>丢进一条好视频，1 秒出拉片色卡，3 步直接复刻出片</h1>
+        <p>本地浏览器毫秒级智能切镜与 5 色取样，支持 AI 平台方言双轨词与真人手机全套拍摄交付</p>
+      </div>
+
+      <div id="entry-drop-card" class="vf-card vf-drop-card">
+        <!-- 5.1 顶沿轻胶囊：1步双意图 + 账号视角 + 4 类视频热插拔透镜 -->
+        <div class="vf-dna-bar">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="vf-seg" role="tablist" aria-label="解析目的">
+              <button type="button" class="vf-seg-btn active" data-entry-intent="replicate">拆爆款复刻</button>
+              <button type="button" class="vf-seg-btn" data-entry-intent="audit">发前排雷/急救</button>
+            </div>
+            <button type="button" id="btn-creator-dna" class="vf-dna-pill" title="配置你的账号赛道、口吻、受众痛点与稀缺筹码，诊断书与套壳自动量身定制">
+              <span id="ico-dna"></span>
+              <span id="dna-pill-label">设我的账号视角</span>
+            </button>
+          </div>
+          <div class="vf-genre-row" role="group" aria-label="视频类型专精透镜">
+            <button type="button" class="vf-chip active" data-entry-genre="auto" style="padding:2px 9px;font-size:11.5px">自动</button>
+            <button type="button" class="vf-chip" data-entry-genre="koubo" style="padding:2px 9px;font-size:11.5px">口播</button>
+            <button type="button" class="vf-chip" data-entry-genre="ecommerce" style="padding:2px 9px;font-size:11.5px">带货</button>
+            <button type="button" class="vf-chip" data-entry-genre="ai_film" style="padding:2px 9px;font-size:11.5px">AI短片</button>
+            <button type="button" class="vf-chip" data-entry-genre="story" style="padding:2px 9px;font-size:11.5px">剧情</button>
           </div>
         </div>
 
         <textarea
-          id="source-material"
+          id="entry-material-input"
           class="vf-textarea"
-          placeholder="粘贴爆款口播文案，或简单描述前 3 秒画面与切换节奏（如：开头特写展示成品，随后切桌面操作步骤...）"
+          style="border:none;padding:4px 2px;min-height:92px;background:transparent;box-shadow:none"
+          placeholder="把 MP4/MOV 视频直接拖到这里，或 Ctrl+V 贴 2~4 张截图；也可粘贴抖音/B站/小红书链接或用大白话写下视频内容..."
         ></textarea>
 
-        <div class="textarea-meta">
-          <span id="guard-live-badge" class="status-dot-text">等待输入</span>
-          <div class="meta-right">
-            <span id="char-count">0 字</span>
-            <button type="button" id="clear-material-btn" class="link-btn">清空</button>
+        <!-- 选完本地素材后的迷你预览条 -->
+        <div id="entry-media-preview" class="vf-well hidden" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div id="entry-preview-thumbs" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"></div>
+          <button type="button" id="entry-clear-media-btn" class="vf-btn ghost sm">清空画面</button>
+        </div>
+
+        <div class="vf-divider" style="margin:2px 0"></div>
+
+        <div class="vf-composer-foot">
+          <div class="vf-composer-left">
+            <button type="button" id="btn-pick-video" class="vf-btn secondary sm"></button>
+            <button type="button" id="btn-pick-image" class="vf-btn secondary sm"></button>
+            <input type="file" id="input-video-file" accept="video/*" class="hidden" />
+            <input type="file" id="input-image-file" accept="image/*" multiple class="hidden" />
+            <input type="file" id="input-sub-file" accept=".srt,.vtt,.txt" class="hidden" />
+            <div class="vf-seg" role="tablist" aria-label="默认复刻台">
+              <button type="button" class="vf-seg-btn active" data-entry-mode="ai">AI 视频复刻</button>
+              <button type="button" class="vf-seg-btn" data-entry-mode="live">真人手机实拍</button>
+            </div>
+          </div>
+
+          <button type="button" id="btn-start-pipeline" class="vf-btn primary lg"></button>
+        </div>
+
+        <!-- 5.0 底沿折叠幽灵链：高赞评论 / 补充字幕线索 -->
+        <div class="vf-extra-clues">
+          <button type="button" id="btn-toggle-extra-clues" class="vf-extra-clues-toggle">+ 附高赞评论/字幕线索（可选）</button>
+          <div id="entry-extra-clues" class="hidden">
+            <textarea
+              id="entry-extra-comments"
+              class="vf-textarea"
+              style="min-height:68px;font-size:12.5px"
+              placeholder="粘贴 3~10 条高赞热评、评论区杠点或补充字幕线索，诊断书将自动深挖真实引爆点与 3 条高潜续集选题..."
+            ></textarea>
           </div>
         </div>
       </div>
 
-      <!-- 第二步：制作路线 -->
-      <div class="control-block">
-        <div class="block-header">
-          <span class="step-label">2. 复刻路线</span>
+      <!-- 4 套运行时位图爆款示范（零门槛秒进导演台体验） -->
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-3)">
+          <span>手头暂时没视频？点一个成品案例直接进导演台体验套壳与导出</span>
+          <button type="button" id="btn-open-shortcuts" class="vf-btn ghost sm" style="height:24px;font-size:11.5px">快捷键 ?</button>
         </div>
-        <div class="route-segmented">
-          <button type="button" class="seg-btn active" data-mode="实拍路线">
-            🎬 实拍路线
-            <small>分镜表 + 机位运镜 + 避坑</small>
-          </button>
-          <button type="button" class="seg-btn" data-mode="AI 生成路线">
-            🤖 AI 生成路线
-            <small>逐镜画面指令 + 防穿帮</small>
-          </button>
-        </div>
+        <div id="entry-demo-grid" class="vf-demo-grid"></div>
       </div>
 
-      <!-- 第三步：补充条件 -->
-      <div class="control-block">
-        <div class="block-header">
-          <span class="step-label">3. 补充条件</span>
-          <span class="hint-text">点选或填写限制</span>
+      <!-- 克制 4 项核心能力底栏（展示专业深度而不增主操作认知负担） -->
+      <div class="vf-entry-pillars" aria-label="核心工作台能力">
+        <div class="vf-pillar-item">
+          <strong>1 秒端侧视觉体检</strong>
+          <span>本地智能切镜、5 色 Lab 色卡与硬字幕采集</span>
         </div>
-        <div class="chips-row">
-          <button type="button" class="chip-tag active" data-constraint="手机拍">📱 手机拍</button>
-          <button type="button" class="chip-tag" data-constraint="不露脸">🙈 不露脸</button>
-          <button type="button" class="chip-tag active" data-constraint="单人完成">👤 单人完成</button>
-          <button type="button" class="chip-tag" data-constraint="偏口语">💬 偏口语</button>
-          <button type="button" class="chip-tag" data-constraint="桌面小空间">🏠 桌面小空间</button>
+        <div class="vf-pillar-item">
+          <strong>双轨方言与分镜墙</strong>
+          <span>即梦/可灵/MJ/Runway 编译、急救高亮与出片打卡</span>
         </div>
-        <input
-          type="text"
-          id="custom-constraint-input"
-          class="vf-input"
-          placeholder="可选：补充其它要求（如赛道、室内夜景等）"
-        />
-      </div>
-
-      <!-- 主按钮 -->
-      <button type="button" id="run-analyze-btn" class="primary-action-btn">
-        ⚡ 拆解手法并生成复刻方案
-      </button>
-    </aside>
-
-    <!-- 右栏：清爽结果画布 -->
-    <section class="output-column">
-      <!-- 兜底拦截卡片（当输入过短/无意义时触发） -->
-      <div id="fallback-guard-view" class="vf-card fallback-box hidden">
-        <div class="fallback-title-row">
-          <span class="warn-icon">🛡️</span>
-          <div>
-            <h3>当前提供的素材信息过少，暂时无法可靠拆解拍摄手法或生成复刻方案</h3>
-            <p id="fallback-reason-detail" class="muted-text"></p>
-          </div>
+        <div class="vf-pillar-item">
+          <strong>物理体检与双轴评估</strong>
+          <span>废除总分泡沫，流量×转化四象限与限流词排雷</span>
         </div>
-
-        <div class="fallback-tips-grid">
-          <div class="tip-card">
-            <strong>① 完整或核心口播/文案</strong>
-            <p>粘贴视频里说了什么、标题与正文内容。</p>
-          </div>
-          <div class="tip-card">
-            <strong>② 关键画面与节奏描述</strong>
-            <p>简单描述前几秒出现了什么画面、中间怎么切换的。</p>
-          </div>
-          <div class="tip-card">
-            <strong>③ 你的目标形式</strong>
-            <p>补充你想用“真人出镜、不露脸录屏/实拍，还是 AI 生成画面”来复刻。</p>
-          </div>
-        </div>
-
-        <div class="fallback-try-bar">
-          <span>快速体验完整拆解效果：</span>
-          <div class="preset-pills">
-            <button type="button" class="pill-btn" data-preset="koubo">🎤 口播干货</button>
-            <button type="button" class="pill-btn" data-preset="demo">🛠️ 无出镜演示</button>
-            <button type="button" class="pill-btn" data-preset="tuwen">🖼️ 图文混剪</button>
-          </div>
+        <div class="vf-pillar-item">
+          <strong>9:16 封面与 4 平台分发</strong>
+          <span>4 套模板拖拽构图、离线提词与抖音/小红书/B站分发</span>
         </div>
       </div>
+    </section>
 
-      <!-- 正常态：两大清爽核心卡片（一卡看拆解，一卡看复刻分镜） -->
-      <div id="normal-modules-view" class="results-stack">
-        <!-- ==================== 第一张卡：原片拍摄手法拆解 ==================== -->
-        <article class="vf-card result-card">
-          <div class="card-top-bar">
-            <div class="card-title-wrap">
-              <span class="part-tag">PART 01</span>
-              <h2>爆款拍摄手法拆解</h2>
-            </div>
-            <div class="form-badge-group">
-              <span id="res-form-type" class="form-pill"></span>
-              <span id="res-form-status" class="status-pill"></span>
-            </div>
-          </div>
+    <!-- 状态 B：端侧 L0 扫描进度条（16ms 即刻出现，<=1.5s 完成） -->
+    <section id="l0-scanning-stage" class="vf-card hidden" style="max-width:620px;margin:48px auto;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center">
+      <div class="vf-ico-badge" style="width:40px;height:40px;border-radius:12px" id="scan-ico-slot"></div>
+      <h3 id="scan-title">正在进行端侧 L0 视觉体检...</h3>
+      <p id="scan-sub" style="font-size:13px;color:var(--text-2)">本地浏览器智能检测真实镜头切点、提取 5 色色卡与硬字幕区域</p>
+      <div style="width:100%;height:8px;border-radius:999px;background:var(--bg-well);overflow:hidden">
+        <div id="scan-progress-fill" style="height:100%;width:12%;background:var(--accent);transition:width 0.16s var(--ease)"></div>
+      </div>
+      <button type="button" id="btn-cancel-scan" class="vf-btn ghost sm">取消返回</button>
+    </section>
 
-          <!-- 核心看点一句话提炼 -->
-          <div class="highlight-banner">
-            <span class="highlight-label">💎 核心看点</span>
-            <p id="res-core-highlight"></p>
-          </div>
+    <!-- 状态 C：双栏温润导演检视台（1360px 双栏 / 1024x576 自动单栏汇总条 / 手机底 Dock） -->
+    <section id="studio-stage" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+      <!-- 矮屏 / 窄屏 56px 非吸顶横向汇总条 -->
+      <div id="compact-summary-bar" class="vf-compact-summary-bar"></div>
 
-          <!-- 开篇 / 中段 / 结尾 三步留存节奏 -->
-          <div class="section-block">
-            <h3 class="sub-heading">开篇钩子与留存节奏</h3>
-            <div class="rhythm-grid">
-              <div class="rhythm-box">
-                <div class="rhythm-time">🔥 前 3 秒钩子</div>
-                <div id="res-hook-3s-tag" class="rhythm-key"></div>
-                <p id="res-hook-3s"></p>
-              </div>
-              <div class="rhythm-box">
-                <div class="rhythm-time">📈 中段推进</div>
-                <div id="res-hook-mid-tag" class="rhythm-key"></div>
-                <p id="res-hook-mid"></p>
-              </div>
-              <div class="rhythm-box">
-                <div class="rhythm-time">🎯 结尾收束</div>
-                <div id="res-hook-end-tag" class="rhythm-key"></div>
-                <p id="res-hook-end"></p>
-              </div>
-            </div>
-          </div>
+      <div class="vf-studio-grid">
+        <!-- 左栏 312px 常驻参照轨（严格 3 块） -->
+        <aside id="left-monitor-rail" class="vf-left-rail"></aside>
 
-          <!-- 镜头与视听手法 + 信息缺口（清爽左右双栏对齐） -->
-          <div class="two-col-detail">
-            <div class="detail-pane">
-              <h3 class="sub-heading">镜头与视听手法</h3>
-              <ul class="clean-kv-list">
-                <li>
-                  <span class="kv-key">景别与视角</span>
-                  <span id="res-cam-angle" class="kv-val"></span>
-                </li>
-                <li>
-                  <span class="kv-key">切点与节奏</span>
-                  <span id="res-cam-rhythm" class="kv-val"></span>
-                </li>
-                <li>
-                  <span class="kv-key">字幕与视听</span>
-                  <span id="res-cam-av" class="kv-val"></span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="detail-pane gap-pane">
-              <h3 class="sub-heading">
-                信息缺口清单
-                <span class="spec-tag">未提及项标“推测/待确认”</span>
-              </h3>
-              <ul id="res-gaps-list" class="clean-gap-list"></ul>
-            </div>
-          </div>
-        </article>
-
-        <!-- ==================== 第二张卡：双路线复刻执行方案 ==================== -->
-        <article class="vf-card result-card">
-          <div class="card-top-bar">
-            <div class="card-title-wrap">
-              <span class="part-tag part-2">PART 02</span>
-              <h2>复刻执行方案</h2>
-              <span id="res-active-route-badge" class="route-badge"></span>
-              <span id="res-active-constraints-badge" class="constraint-summary"></span>
-            </div>
-            <button type="button" id="copy-markdown-btn" class="copy-all-btn">
-              📋 复制完整方案
-            </button>
-          </div>
-
-          <!-- 纵向对齐分镜清单（整洁易读，告别杂乱网格） -->
-          <div id="res-shots-container" class="shot-timeline-list"></div>
-
-          <!-- 底部：避坑提示 & 差异化改写 + 实操微调（左右对称两栏） -->
-          <div class="bottom-guides-grid">
-            <div class="guide-pane">
-              <h3 id="res-pitfalls-title" class="sub-heading"></h3>
-              <ul id="res-pitfalls-container" class="clean-bullet-list"></ul>
-            </div>
-
-            <div class="guide-pane">
-              <h3 class="sub-heading">💡 差异化改写切入点</h3>
-              <div class="diff-clean-box">
-                <div id="res-diff-title" class="diff-new-title"></div>
-                <p id="res-diff-detail" class="diff-new-desc"></p>
-                <div id="res-diff-orig" class="diff-orig-note"></div>
-              </div>
-
-              <h3 class="sub-heading" style="margin-top: 14px;">✅ 开拍/生成前微调确认</h3>
-              <ul id="res-finetune-list" class="clean-check-list"></ul>
-            </div>
-          </div>
-        </article>
+        <!-- 右栏 1fr 双专精执行主台 -->
+        <div id="right-studio-main" class="vf-right-main"></div>
       </div>
     </section>
   </main>
 
-  <!-- 存档库弹窗（拆解历史存档 + 版本记录） -->
-  <div id="history-modal" class="vf-modal-backdrop hidden">
-    <div class="vf-modal">
-      <div class="modal-header">
-        <div>
-          <h3>🗂️ 拆解存档库</h3>
-          <p class="muted-text">自动保存你拆解过的爆款方案，点击任意一条即可一键恢复</p>
-        </div>
-        <button type="button" class="close-btn" data-close-modal="history-modal">✕</button>
+  <!-- 手机竖屏底部唯一 56px 拇指 Dock -->
+  <div id="mobile-thumb-dock" class="vf-mobile-dock hidden"></div>
+
+  <!-- 右侧抽屉遮罩 -->
+  <div id="drawer-backdrop" class="vf-overlay-backdrop hidden" style="z-index:82;justify-content:flex-end;padding:0"></div>
+
+  <!-- 抽屉 1：拆解存档库 & 个人爆款弹药夹 -->
+  <aside id="archive-drawer" class="vf-drawer" aria-label="拆解存档与弹药夹">
+    <div class="vf-drawer-head">
+      <div>
+        <strong style="font-size:15.5px">存档库与爆款弹药夹</strong>
+        <p id="storage-mode-hint" style="font-size:11.5px;color:var(--text-3)">IndexedDB 本地大容量存储</p>
       </div>
-      <div id="history-list" class="history-list-box"></div>
+      <button type="button" class="vf-btn ghost vf-icon-btn" data-close-drawers title="关闭 (Esc)" aria-label="关闭" style="background:var(--bg-well);font-size:15px">✕</button>
+    </div>
+    <div class="vf-drawer-body">
+      <div class="vf-seg" style="width:100%">
+        <button type="button" class="vf-seg-btn active" data-archive-tab="projects" style="flex:1">拆解存档</button>
+        <button type="button" class="vf-seg-btn" data-archive-tab="snippets" style="flex:1">收藏弹药夹</button>
+      </div>
+      <input type="text" id="archive-search-input" class="vf-input" style="border-radius:999px;padding:8px 15px;font-size:12.5px" placeholder="按标题、模式或关键词搜索..." />
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" id="btn-toggle-compare-mode" class="vf-btn secondary sm" style="flex:1" title="勾选 2~4 条拆解存档进行多爆款横向对比">多片对比</button>
+        <button type="button" id="btn-export-backup" class="vf-btn ghost sm" style="background:var(--bg-well)">导出备份</button>
+        <button type="button" id="btn-import-backup" class="vf-btn ghost sm" style="background:var(--bg-well)">导入备份</button>
+        <input type="file" id="input-backup-file" accept=".json" class="hidden" />
+      </div>
+      <div id="archive-list-body" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div id="archive-compare-bar" class="vf-compare-bar hidden" style="padding:12px 16px;border-top:1px solid var(--line-1);background:var(--bg-card);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+      <span id="archive-compare-count" class="tnum" style="font-size:12px;color:var(--text-2)">已选 0/4 条</span>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="btn-clear-compare" class="vf-btn ghost sm">取消</button>
+        <button type="button" id="btn-open-compare-matrix" class="vf-btn primary sm" disabled>生成爆款矩阵</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 抽屉 2：发布素材包（380px） & 窄屏 9:16 封面预览抽屉 -->
+  <aside id="side-tool-drawer" class="vf-drawer" aria-label="侧边工具抽屉">
+    <div class="vf-drawer-head">
+      <strong id="side-drawer-title" style="font-size:15.5px">发布素材包</strong>
+      <button type="button" class="vf-btn ghost vf-icon-btn" data-close-drawers title="关闭 (Esc)" aria-label="关闭" style="background:var(--bg-well);font-size:15px">✕</button>
+    </div>
+    <div id="side-drawer-body" class="vf-drawer-body"></div>
+  </aside>
+
+  <!-- 通用模态弹窗容器（设置 / 免费协同 / 换主题 / 手机带走 / 长视频截选 / 单镜转AI / 快捷键） -->
+  <div id="modal-backdrop" class="vf-overlay-backdrop hidden">
+    <div id="modal-dialog" class="vf-modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- 网页双模全屏提词器（逐镜拍 / 全篇滚屏） -->
+  <div id="teleprompter-backdrop" class="vf-tp-backdrop hidden">
+    <div class="vf-tp-head">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:14px">ViralFrame 提词器</strong>
+        <div class="vf-seg" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12)">
+          <button type="button" class="vf-seg-btn active" data-tp-mode="shot" style="color:#CBD5E1">逐镜拍（防嘴瓢）</button>
+          <button type="button" class="vf-seg-btn" data-tp-mode="scroll" style="color:#CBD5E1">全篇滚屏</button>
+        </div>
+        <span id="tp-info-pill" class="tnum" style="font-size:12px;color:#94A3B8"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" id="tp-export-offline-btn" class="vf-stage-btn">下载手机离线版 HTML</button>
+        <button type="button" id="tp-close-btn" class="vf-stage-btn">退出 (Esc)</button>
+      </div>
+    </div>
+    <div id="tp-guide-line" class="vf-tp-guide hidden"></div>
+    <div id="tp-countdown" class="vf-tp-countdown hidden">3</div>
+    <div id="tp-viewport" class="vf-tp-viewport">
+      <div id="tp-track" class="vf-tp-track"></div>
+    </div>
+    <div class="vf-tp-dock">
+      <button type="button" id="tp-prev-btn" class="vf-stage-btn">上一镜</button>
+      <button type="button" id="tp-primary-btn" class="vf-stage-btn primary" style="height:34px;padding:0 16px">拍下一镜</button>
+      <button type="button" id="tp-mirror-btn" class="vf-stage-btn">镜像翻转</button>
+      <label style="font-size:12px;color:#CBD5E1;display:inline-flex;align-items:center;gap:6px">
+        字号 <input id="tp-fs-range" type="range" min="26" max="62" value="40" />
+      </label>
+      <label id="tp-speed-wrap" class="hidden" style="font-size:12px;color:#CBD5E1;display:inline-flex;align-items:center;gap:6px">
+        语速 <input id="tp-speed-range" type="range" min="0.5" max="2.2" step="0.1" value="1.0" />
+      </label>
     </div>
   </div>
 
-  <!-- 可选自定义 AI 大模型接口弹窗 -->
-  <div id="api-modal" class="vf-modal-backdrop hidden">
-    <div class="vf-modal">
-      <div class="modal-header">
-        <div>
-          <h3>⚙️ 自定义 AI 接口（可选）</h3>
-          <p class="muted-text">留空默认使用内置零门槛引擎；填入 Key 可调用大模型深度生成</p>
-        </div>
-        <button type="button" class="close-btn" data-close-modal="api-modal">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <label class="input-label">接口地址 (Base URL)</label>
-        <input type="text" id="api-baseurl-input" class="vf-input" placeholder="https://api.deepseek.com/v1" />
-
-        <label class="input-label">API Key（仅保存在本地浏览器）</label>
-        <input type="password" id="api-key-input" class="vf-input" placeholder="sk-..." />
-
-        <label class="input-label">模型名称 (Model)</label>
-        <input type="text" id="api-model-input" class="vf-input" placeholder="deepseek-chat" />
-
-        <div class="modal-footer">
-          <button type="button" class="nav-btn" data-close-modal="api-modal">取消</button>
-          <button type="button" id="save-api-btn" class="nav-btn primary-sm">保存设置</button>
+  <!-- 关键帧高清灯箱 -->
+  <div id="lightbox-backdrop" class="vf-overlay-backdrop hidden" style="z-index:100">
+    <div style="position:relative;max-width:min(92vw,920px);background:#090C12;border-radius:16px;padding:14px;border:1px solid rgba(255,255,255,0.14);display:flex;flex-direction:column;align-items:center;gap:10px">
+      <img id="lightbox-img" src="" alt="关键帧放大" style="max-height:74vh;border-radius:10px;object-fit:contain" />
+      <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#CBD5E1;font-size:12.5px">
+        <span id="lightbox-caption"></span>
+        <div style="display:flex;gap:6px">
+          <button type="button" id="lb-prev-btn" class="vf-stage-btn">上一帧</button>
+          <button type="button" id="lb-next-btn" class="vf-stage-btn">下一帧</button>
+          <button type="button" id="lb-close-btn" class="vf-stage-btn">关闭</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast-container"></div>
+  <!-- 违禁词原地安全替身气泡 -->
+  <div id="risk-popover" class="vf-risk-popover hidden"></div>
+  <!-- 左栏胶片悬停 1×3 动势三连条气泡 -->
+  <div id="strip-popover" class="vf-strip-pop hidden"></div>
 
-  <script src="js/prompts.js"></script>
-  <script src="js/bg-canvas.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Cmd/Ctrl+K 全局搜索与快速直达（Search-First 高锐度双栏面板） -->
+  <div id="vf-cmd-backdrop" class="vf-cmd-backdrop hidden" role="dialog" aria-modal="true" aria-label="全局搜索与快速直达">
+    <div class="vf-cmd-box">
+      <div class="vf-cmd-head">
+        <span id="ico-cmd-search" class="vf-cmd-search-ico"></span>
+        <input type="text" id="vf-cmd-input" class="vf-cmd-input" autocomplete="off" spellcheck="false" placeholder="搜索我的拆解存档、诊断工具、AI 平台方言或示范案例..." />
+        <button type="button" id="vf-cmd-clear" class="vf-cmd-clear hidden" title="清空搜索" aria-label="清空搜索">×</button>
+        <button type="button" id="vf-cmd-esc" class="vf-cmd-close" title="关闭 (Esc)" aria-label="关闭">Esc</button>
+      </div>
+      <div id="vf-cmd-suggest" class="vf-cmd-suggest" aria-label="快捷搜索词"></div>
+      <div class="vf-cmd-body">
+        <nav id="vf-cmd-nav" class="vf-cmd-nav" role="tablist" aria-label="搜索分类索引"></nav>
+        <div id="vf-cmd-pane" class="vf-cmd-pane"></div>
+      </div>
+      <div class="vf-cmd-foot">
+        <span><kbd class="vf-kbd">Tab</kbd> 切分类</span>
+        <span><kbd class="vf-kbd">↑</kbd><kbd class="vf-kbd">↓</kbd> 选择</span>
+        <span><kbd class="vf-kbd">Enter</kbd> 打开</span>
+        <span id="vf-cmd-count" style="margin-left:auto"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 容器 -->
+  <div id="toast-wrap" class="vf-toast-wrap"></div>
+
+  <!-- 严格按依赖顺序挂载 window.VF.*（零构建，100% 兼容双击 file:// 打开） -->
+  <script src="js/icons.js?v=5.1.7"></script>
+  <script src="js/demo-assets.js?v=5.1.7"></script>
+  <script src="js/storage.js?v=5.1.7"></script>
+  <script src="js/compliance.js?v=5.1.7"></script>
+  <script src="js/media-extractor.js?v=5.1.7"></script>
+  <script src="js/llm-client.js?v=5.1.7"></script>
+  <script src="js/prompts.js?v=5.1.7"></script>
+  <script src="js/exporters.js?v=5.1.7"></script>
+  <script src="js/store.js?v=5.1.7"></script>
+  <script src="js/viral-score.js?v=5.1.7"></script>
+  <script src="js/command-palette.js?v=5.1.7"></script>
+  <script src="js/view-diagnosis.js?v=5.1.7"></script>
+  <script src="js/view-ai.js?v=5.1.7"></script>
+  <script src="js/view-live.js?v=5.1.7"></script>
+  <script src="js/bg-canvas.js?v=5.1.7"></script>
+  <script src="js/app.js?v=5.1.7"></script>
 </body>
 </html>

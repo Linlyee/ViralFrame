@@ -1,0 +1,123 @@
+/* =========================================================================
+   ViralFrame 5.1 · 冷瓷白高锐度工作室设计令牌（Cool Porcelain · Precision Tokens）
+   冷瓷画布 #F7F8FB · 纯白卡片 #FFFFFF · 冷浅槽 #F2F4F8 · 局部深午夜舞台 #111520
+   ========================================================================= */
+:root {
+  /* 4 表面色 */
+  --bg-canvas: #F7F8FB;
+  --bg-card: #FFFFFF;
+  --bg-well: #F2F4F8;
+  --bg-stage: #111520;
+  /* 3 字色 */
+  --text-1: #0F172A;
+  --text-2: #475569;
+  --text-3: #64748B;
+  /* 2 线色 + 卡片/浮层冷调投影 */
+  --line-1: rgba(15, 23, 42, 0.08);
+  --line-2: rgba(15, 23, 42, 0.14);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 28px -16px rgba(15, 23, 42, 0.10);
+  --shadow-float: 0 20px 48px -16px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  /* 模式强调色（AI 默紫 / 真人暖橙） */
+  --accent: #6D28D9;
+  --accent-hover: #5B21B6;
+  --accent-soft: rgba(109, 40, 217, 0.09);
+  --accent-line: rgba(109, 40, 217, 0.26);
+  --top-tint: rgba(109, 40, 217, 0.045);
+  /* 语义色带（清透高辨识） */
+  --sem-hook: #D97706;
+  --sem-hook-soft: rgba(217, 119, 6, 0.10);
+  --sem-body: #2563EB;
+  --sem-body-soft: rgba(37, 99, 235, 0.09);
+  --sem-cta: #059669;
+  --sem-cta-soft: rgba(5, 150, 105, 0.10);
+  --sem-danger: #DC2626;
+  --sem-danger-soft: rgba(220, 38, 38, 0.09);
+  --sem-danger-line: rgba(220, 38, 38, 0.24);
+  --sem-diag-soft: rgba(217, 119, 6, 0.075);
+  --sem-diag-line: rgba(217, 119, 6, 0.25);
+  --sem-ok-flash: rgba(5, 150, 105, 0.20);
+  /* 几何圆角与主钮投影 */
+  --r-card: 20px;
+  --r-stage: 14px;
+  --r-ctl: 999px;
+  --r-pill: 999px;
+  --shadow-btn: 0 6px 18px -6px rgba(109, 40, 217, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --shadow-btn-hover: 0 10px 24px -6px rgba(109, 40, 217, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  /* 动效曲线与字体 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: var(--ease-out);
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, monospace;
+}
+html[data-mode="live"] {
+  --accent: #C2410C;
+  --accent-hover: #9A3412;
+  --accent-soft: rgba(194, 65, 12, 0.09);
+  --accent-line: rgba(194, 65, 12, 0.28);
+  --top-tint: rgba(194, 65, 12, 0.045);
+  --shadow-btn: 0 6px 18px -6px rgba(194, 65, 12, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --shadow-btn-hover: 0 10px 24px -6px rgba(194, 65, 12, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+html[data-theme="dark"] {
+  --bg-canvas: #0B0F17;
+  --bg-card: #131926;
+  --bg-well: #1B2334;
+  --bg-stage: #080B11;
+  --text-1: #F8FAFC;
+  --text-2: #CBD5E1;
+  --text-3: #94A3B8;
+  --line-1: rgba(255, 255, 255, 0.09);
+  --line-2: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 10px 28px -14px rgba(0, 0, 0, 0.58);
+  --shadow-float: 0 24px 56px -14px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --accent: #A78BFA;
+  --accent-hover: #C4B5FD;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-line: rgba(167, 139, 250, 0.36);
+  --top-tint: rgba(167, 139, 250, 0.06);
+  --sem-hook: #F59E0B;
+  --sem-hook-soft: rgba(245, 158, 11, 0.15);
+  --sem-body: #60A5FA;
+  --sem-body-soft: rgba(96, 165, 250, 0.15);
+  --sem-cta: #34D399;
+  --sem-cta-soft: rgba(52, 211, 153, 0.15);
+  --sem-danger: #F87171;
+  --sem-danger-soft: rgba(248, 113, 113, 0.16);
+  --sem-danger-line: rgba(248, 113, 113, 0.32);
+  --sem-diag-soft: rgba(245, 158, 11, 0.12);
+  --sem-diag-line: rgba(245, 158, 11, 0.30);
+  --sem-ok-flash: rgba(52, 211, 153, 0.24);
+}
+html[data-theme="dark"][data-mode="live"] {
+  --accent: #FB923C;
+  --accent-hover: #FDBA74;
+  --accent-soft: rgba(251, 146, 60, 0.16);
+  --accent-line: rgba(251, 146, 60, 0.38);
+  --top-tint: rgba(251, 146, 60, 0.06);
+}
+html[data-theme="dark"] select, html[data-theme="dark"] option { background-color: var(--bg-card); color: var(--text-1); }
+/* ==================== 基础 Reset ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  min-height: 100%; background: var(--bg-canvas); color: var(--text-1);
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body { background-image: radial-gradient(ellipse 90% 240px at 50% 0%, var(--top-tint), transparent 72%); background-repeat: no-repeat; }
+button, input, textarea, select { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+input, textarea { caret-color: var(--accent); }
+::selection { background: var(--accent-soft); color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+img, video, canvas { display: block; max-width: 100%; }
+.hidden { display: none !important; }
+.tnum { font-variant-numeric: tabular-nums; }
+.vf-ico { flex-shrink: 0; vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
